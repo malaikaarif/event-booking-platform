@@ -1,8 +1,15 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+
+  useLocation() // redraw the bar when the page changes
+  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const logout = () => {
+    localStorage.removeItem('user')
+    localStorage.removeItem('token')
+  }
 
   const linkClass = ({ isActive }) =>
     isActive
@@ -22,11 +29,13 @@ export default function Navbar() {
           <NavLink to="/events" className={linkClass}>Events</NavLink>
           <NavLink to="/my-bookings" className={linkClass}>My Bookings</NavLink>
           <NavLink to="/profile" className={linkClass}>Profile</NavLink>
+          {user?.role === 'admin' && <NavLink to="/status" className={linkClass}>Status</NavLink>}
           <Link
             to="/login"
+            onClick={logout}
             className="rounded-lg bg-purple-600 px-5 py-2 text-white hover:bg-purple-700"
           >
-            Login
+            {user ? 'Logout' : 'Login'}
           </Link>
         </div>
 
@@ -46,8 +55,9 @@ export default function Navbar() {
           <NavLink to="/events" className={linkClass} onClick={() => setOpen(false)}>Events</NavLink>
           <NavLink to="/my-bookings" className={linkClass} onClick={() => setOpen(false)}>My Bookings</NavLink>
           <NavLink to="/profile" className={linkClass} onClick={() => setOpen(false)}>Profile</NavLink>
-          <Link to="/login" onClick={() => setOpen(false)} className="font-semibold text-purple-600">
-            Login
+          {user?.role === 'admin' && <NavLink to="/status" className={linkClass}>Status</NavLink>}
+          <Link to="/login" onClick={() => { setOpen(false); logout() }} className="font-semibold text-purple-600">
+            {user ? 'Logout' : 'Login'}
           </Link>
         </div>
       )}
