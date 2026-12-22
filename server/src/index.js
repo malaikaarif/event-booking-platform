@@ -1,10 +1,13 @@
 import express from "express";
 import { client, db } from "./db.js";
 import { authRoutes } from "./auth.js";
+import { statusRoutes } from "./status.js";
 
 const app = express();
 app.use(express.json()); // read JSON request bodies
 app.use("/api", authRoutes); // register, login, me
+
+app.use("/api", statusRoutes); // admin only
 
 app.get("/api/health", async (req, res) => {
   const info = await db.command({ hello: 1 });
