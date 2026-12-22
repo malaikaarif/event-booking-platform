@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { api } from '../api'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -28,23 +29,27 @@ export default function Login() {
     const err = {}
     if (!isLogin && form.name.trim().length < 3) err.name = 'Enter your full name'
     if (!/^\S+@\S+\.\S+$/.test(form.email)) err.email = 'Enter a valid email'
-    if (form.password.length < 6) err.password = 'Password must be at least 6 characters'
+    if (form.password.length < 8) err.password = 'Password must be at least 8 characters'
     if (!isLogin && form.confirm !== form.password) err.confirm = 'Passwords do not match'
     return err
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const err = validate()
     setErrors(err)
-    if (Object.keys(err).length === 0) {
-      // Demo only: save a fake user, then go to profile
-      const user = {
-        name: isLogin ? form.email.split('@')[0] : form.name,
-        email: form.email,
-      }
-      localStorage.setItem('user', JSON.stringify(user))
+    if (Object.keys(err).length > 0) return
+    try {
+      const { name, email, password } = form
+      const { token, user } = await api(isLogin ? '/auth/login' : '/auth/register', {
+        method: 'POST',
+        body: isLogin ? { email, password } : { name, email, password },
+      })
+      localStorage.setItem('token', token) // proves who we are on later requests
+      localStorage.setItem('user', JSON.stringify(user)) // shown on the profile page
       navigate('/profile')
+    } catch (ex) {
+      setErrors({ email: ex.message }) // e.g. wrong password, email taken
     }
   }
 
@@ -138,7 +143,7 @@ export default function Login() {
                 type={showPassword ? 'text' : 'password'}
                 value={form.password}
                 onChange={handleChange}
-                placeholder="At least 6 characters"
+                placeholder="At least 8 characters"
                 className={inputClass('password')}
               />
               <button
