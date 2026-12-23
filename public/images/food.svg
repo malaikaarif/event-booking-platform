@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea580c"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs>
-<rect width="800" height="500" fill="url(#g)"/>
-<circle cx="680" cy="90" r="120" fill="#fff" opacity="0.08"/><circle cx="110" cy="430" r="150" fill="#fff" opacity="0.08"/>
-<path d="M290 340 q110 -190 220 0 z M270 355 h260 M400 170 v30" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
-<text x="400" y="450" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" fill="#fff" letter-spacing="6">FOOD</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#dc2626"/><text x="400" y="275" font-family="sans-serif" font-size="80" fill="#fff" text-anchor="middle">Food</text></svg>
