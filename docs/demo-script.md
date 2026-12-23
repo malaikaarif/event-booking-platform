@@ -25,4 +25,9 @@ powershell -ExecutionPolicy Bypass -File db\failover-demo.ps1
 mongosh "mongodb://127.0.0.1:27400/evento" --eval "db.bookings.getShardDistribution()"
 mongosh --port 27400 --file db\sharding-demo.js
 
-## 7. Analytics and security (Iqra, pending)
+## 7. Analytics and security (Iqra, backend must be running)
+cd server; npm run test:analytics
+npm run demo:security
+npm run demo:speed
+npm run demo:access; cd ..
+# demo:security needs DEMO_ROUTES=on in server\.env

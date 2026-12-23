@@ -5,16 +5,22 @@ import { statusRoutes } from "./status.js";
 import { eventRoutes } from "./events.js"; // Aleena: events, seats, organizer edit
 import { bookingRoutes } from "./bookings.js"; // Aleena: book (transaction), my bookings, cancel
 import { reviewRoutes } from "./reviews.js"; // Aleena: reviews
+import { analyticsRoutes } from "./analytics.js"; // Iqra: reports and summary
+import { blockOperators } from "./security.js"; // Iqra: NoSQL injection guard
+import { demoRoutes } from "./demo.js"; // Iqra: injection demo
 import { AppError } from "./util.js";
 
 const app = express();
 app.use(express.json()); // read JSON request bodies
+app.use(blockOperators); // must run before every route
 app.use("/api", authRoutes); // register, login, me
 app.use("/api", eventRoutes);
 app.use("/api", bookingRoutes);
 app.use("/api", reviewRoutes);
 
 app.use("/api", statusRoutes); // admin only
+app.use("/api", analyticsRoutes); // admin only
+app.use("/api", demoRoutes); // off unless DEMO_ROUTES=on
 
 app.get("/api/health", async (req, res) => {
   const info = await db.command({ hello: 1 });
