@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { useSearchParams } from 'react-router-dom'
 import { categories } from '../data/events'
 import EventCard from '../components/EventCard'
 
 export default function Events() {
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('All')
+  const [params] = useSearchParams() // words and category sent from the Home page
+  const [search, setSearch] = useState(params.get('q') || '')
+  const [category, setCategory] = useState(params.get('category') || 'All')
   const [sort, setSort] = useState('date')
 
   const [page, setPage] = useState(1)

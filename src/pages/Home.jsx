@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { categories } from '../data/events'
 import EventCard from '../components/EventCard'
 
 export default function Home() {
   const [featured, setFeatured] = useState([])
+  const [text, setText] = useState('')
+  const navigate = useNavigate()
+  // open the Events page with the typed words in the address
+  const goSearch = () => navigate(`/events?q=${encodeURIComponent(text)}`)
   useEffect(() => {
     api('/events?limit=4').then((d) => setFeatured(d.items)).catch(() => {})
   }, [])
@@ -31,10 +35,13 @@ export default function Home() {
           <input
             type="text"
             placeholder="Search events..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && goSearch()}
             className="flex-1 px-4 py-3 text-gray-800 outline-none"
           />
           <Link
-            to="/events"
+            to={`/events?q=${encodeURIComponent(text)}`}
             className="bg-yellow-400 px-6 py-3 font-semibold text-gray-900 hover:bg-yellow-500"
           >
             Search
@@ -49,7 +56,7 @@ export default function Home() {
           {categories.map((cat) => (
             <Link
               key={cat}
-              to="/events"
+              to={`/events?category=${cat}`}
               className="rounded-full border border-purple-300 bg-white px-5 py-2 text-purple-700 hover:bg-purple-600 hover:text-white"
             >
               {cat}
