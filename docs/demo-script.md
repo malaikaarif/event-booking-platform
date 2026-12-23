@@ -31,3 +31,5 @@ npm run demo:security
 npm run demo:speed
 npm run demo:access; cd ..
 # demo:security needs DEMO_ROUTES=on in server\.env
+Admin Dashboard page: click Refresh summary
+cd server; npm run demo:security; npm run demo:access; npm run demo:speed; cd ..
