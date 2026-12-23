@@ -22,7 +22,7 @@ const DAY = 86400000;
 // event time as Pakistan time (UTC+5): hour24 is the local hour
 const atKarachi = (dayOffset, hour24, minute = 0) => new Date(FIRST_EVENT_DAY + dayOffset * DAY + (hour24 - 5) * 3600000 + minute * 60000);
 
-const image = (category) => `/images/${category.toLowerCase()}.svg`; // local files in public/images (no internet needed)
+const image = (category) => `/images/${category.toLowerCase()}.jpg`; // local files in public/images (no internet needed)
 
 // the 8 events the UI already showed, now with future dates and local images
 const BASE_EVENTS = [
