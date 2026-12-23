@@ -9,7 +9,10 @@
     "setup": "node --env-file=.env scripts/setup.js",
     "seed": "node --env-file=.env scripts/seed.js",
     "check:seed": "node scripts/check-seed-data.js",
-    "test:concurrency": "node scripts/test-concurrency.js"
+    "test:concurrency": "node scripts/test-concurrency.js",
+    "test:analytics": "node --env-file=.env scripts/test-analytics.js",
+    "demo:security": "node scripts/security-demo.js",
+    "demo:access": "node scripts/access-demo.js"
   },
   "keywords": [],
   "author": "",
