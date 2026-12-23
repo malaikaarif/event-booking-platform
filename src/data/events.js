@@ -7,7 +7,7 @@ export const events = [
     time: "7:00 PM",
     venue: "Expo Center, Lahore",
     price: 3500,
-    image: "/images/music.svg",
+    image: "/images/music.jpg",
     description: "A night of live music with top artists, lights, and food stalls.",
   },
   {
@@ -18,7 +18,7 @@ export const events = [
     time: "10:00 AM",
     venue: "Convention Hall, Islamabad",
     price: 2000,
-    image: "/images/tech.svg",
+    image: "/images/tech.jpg",
     description: "Talks and workshops on AI, web, and mobile development.",
   },
   {
@@ -29,7 +29,7 @@ export const events = [
     time: "8:00 PM",
     venue: "Arts Council, Karachi",
     price: 1500,
-    image: "/images/comedy.svg",
+    image: "/images/comedy.jpg",
     description: "Laugh out loud with the best stand-up comedians in town.",
   },
   {
@@ -40,7 +40,7 @@ export const events = [
     time: "5:00 PM",
     venue: "Jilani Park, Lahore",
     price: 800,
-    image: "/images/food.svg",
+    image: "/images/food.jpg",
     description: "Over 60 food stalls, live cooking, and family fun.",
   },
   {
@@ -51,7 +51,7 @@ export const events = [
     time: "2:00 PM",
     venue: "National Stadium, Karachi",
     price: 2500,
-    image: "/images/sports.svg",
+    image: "/images/sports.jpg",
     description: "Watch the season's biggest match live at the stadium.",
   },
   {
@@ -62,7 +62,7 @@ export const events = [
     time: "11:00 AM",
     venue: "National Gallery, Islamabad",
     price: 600,
-    image: "/images/art.svg",
+    image: "/images/art.jpg",
     description: "Paintings, sculptures, and digital art from 40 artists.",
   },
   {
@@ -73,7 +73,7 @@ export const events = [
     time: "6:00 PM",
     venue: "Plan9, Lahore",
     price: 1000,
-    image: "/images/tech.svg",
+    image: "/images/tech.jpg",
     description: "Founders pitch to investors. Network with the community.",
   },
   {
@@ -84,7 +84,7 @@ export const events = [
     time: "9:00 PM",
     venue: "Alhamra Hall, Lahore",
     price: 3000,
-    image: "/images/music.svg",
+    image: "/images/music.jpg",
     description: "An evening of soulful qawwali by legendary performers.",
   },
 ]

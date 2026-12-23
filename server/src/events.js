@@ -26,7 +26,7 @@ function toUi(e) {
     startsAt: e.startsAt,
     price: tier("Regular"),
     vipPrice: tier("VIP"),
-    image: e.imageUrl,
+    image: e.imageUrl?.replace(".jpg", ["", "2", "3"][[...String(e._id)].reduce((s, c) => s + c.charCodeAt(0), 0) % 3] + ".jpg"),
     description: e.description,
     capacity: e.capacity,
     seatsAvailable: e.seatsAvailable,
