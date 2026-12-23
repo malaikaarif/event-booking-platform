@@ -119,7 +119,7 @@ eventRoutes.post("/events", requireAuth, requireRole("organizer", "admin"), asyn
     priceTiers: priceTiers(b.price),
     capacity: 80,
     seatsAvailable: 80,
-    imageUrl: `/images/${b.category.toLowerCase()}.svg`,
+    imageUrl: `/images/${b.category.toLowerCase()}.jpg`,
     organizerId: oid(req.user.id),
     status: "published",
     ratingAvg: 0,
