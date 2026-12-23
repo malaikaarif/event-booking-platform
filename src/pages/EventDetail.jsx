@@ -7,10 +7,33 @@ export default function EventDetail() {
   const [event, setEvent] = useState(null)
   const [related, setRelated] = useState([])
   const [error, setError] = useState('')
+  const [reviews, setReviews] = useState([])
+  const [rating, setRating] = useState(5)
+  const [comment, setComment] = useState('')
+  const [message, setMessage] = useState('')
+
+  const loadReviews = () => api(`/events/${id}/reviews`).then(setReviews).catch(() => {})
+
+  const addReview = async (e) => {
+    e.preventDefault()
+    if (!localStorage.getItem('token')) return setMessage('Please log in to write a review.')
+    try {
+      await api(`/events/${id}/reviews`, { method: 'POST', body: { rating, comment } })
+      setComment('')
+      setMessage('Thank you for your review!')
+      setEvent(await api(`/events/${id}`)) // new average and count
+      loadReviews()
+    } catch (ex) {
+      setMessage(ex.message) // e.g. already reviewed
+    }
+  }
 
   useEffect(() => {
     setEvent(null)
     setError('')
+    setReviews([])
+    setMessage('')
+    loadReviews()
     api(`/events/${id}`)
       .then((e) => {
         setEvent(e)
@@ -70,6 +93,27 @@ export default function EventDetail() {
           <p className="mt-2 text-gray-600">
             {event.ratingCount ? `★ ${event.ratingAvg} from ${event.ratingCount} reviews` : 'No reviews yet'}
           </p>
+
+          <form onSubmit={addReview} className="mt-4 space-y-3 rounded-lg bg-white p-4 shadow-sm">
+            <select value={rating} onChange={(e) => setRating(Number(e.target.value))} className="rounded-lg border border-gray-300 px-3 py-2">
+              {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)}</option>)}
+            </select>
+            <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="Write your review..." className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+            <button type="submit" className="rounded-lg bg-purple-600 px-5 py-2 text-white hover:bg-purple-700">Add Review</button>
+            {message && <p className="text-sm text-purple-700">{message}</p>}
+          </form>
+
+          <div className="mt-4 space-y-4">
+            {reviews.slice(0, 10).map((r) => (
+              <div key={r.id} className="rounded-lg bg-white p-4 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-gray-800">{r.name}</span>
+                  <span className="text-yellow-500">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+                </div>
+                <p className="mt-1 text-gray-600">{r.comment}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Right side: booking card */}
