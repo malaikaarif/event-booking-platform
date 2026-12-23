@@ -4,6 +4,7 @@ import { authRoutes } from "./auth.js";
 import { statusRoutes } from "./status.js";
 import { eventRoutes } from "./events.js"; // Aleena: events, seats, organizer edit
 import { bookingRoutes } from "./bookings.js"; // Aleena: book (transaction), my bookings, cancel
+import { reviewRoutes } from "./reviews.js"; // Aleena: reviews
 import { AppError } from "./util.js";
 
 const app = express();
@@ -11,6 +12,7 @@ app.use(express.json()); // read JSON request bodies
 app.use("/api", authRoutes); // register, login, me
 app.use("/api", eventRoutes);
 app.use("/api", bookingRoutes);
+app.use("/api", reviewRoutes);
 
 app.use("/api", statusRoutes); // admin only
 
