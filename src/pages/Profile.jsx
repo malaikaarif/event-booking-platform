@@ -1,10 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '../api'
 import { Link, useNavigate } from 'react-router-dom'
 
 export default function Profile() {
   const navigate = useNavigate()
   const savedUser = JSON.parse(localStorage.getItem('user') || 'null')
-  const bookings = JSON.parse(localStorage.getItem('bookings') || '[]')
+  const [bookings, setBookings] = useState([])
+  useEffect(() => {
+    api('/bookings/mine')
+      .then((list) => setBookings(list.filter((b) => b.status === 'confirmed')))
+      .catch(() => {}) // admin accounts have no bookings
+  }, [])
 
   const [form, setForm] = useState({
     name: savedUser?.name || '',
