@@ -10,6 +10,7 @@ import Login from './pages/Login'
 import MyBookings from './pages/MyBookings'
 import Profile from './pages/Profile'
 import Status from './pages/Status'
+import Admin from './pages/Admin'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import NotFound from './pages/NotFound'
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/my-bookings" element={<MyBookings />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/status" element={<Status />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
