@@ -29,6 +29,7 @@ export default function Navbar() {
           <NavLink to="/events" className={linkClass}>Events</NavLink>
           <NavLink to="/my-bookings" className={linkClass}>My Bookings</NavLink>
           <NavLink to="/profile" className={linkClass}>Profile</NavLink>
+          {user?.role === 'admin' && <NavLink to="/admin" className={linkClass}>Dashboard</NavLink>}
           {user?.role === 'admin' && <NavLink to="/status" className={linkClass}>Status</NavLink>}
           <Link
             to="/login"
@@ -55,6 +56,7 @@ export default function Navbar() {
           <NavLink to="/events" className={linkClass} onClick={() => setOpen(false)}>Events</NavLink>
           <NavLink to="/my-bookings" className={linkClass} onClick={() => setOpen(false)}>My Bookings</NavLink>
           <NavLink to="/profile" className={linkClass} onClick={() => setOpen(false)}>Profile</NavLink>
+          {user?.role === 'admin' && <NavLink to="/admin" className={linkClass}>Dashboard</NavLink>}
           {user?.role === 'admin' && <NavLink to="/status" className={linkClass}>Status</NavLink>}
           <Link to="/login" onClick={() => { setOpen(false); logout() }} className="font-semibold text-purple-600">
             {user ? 'Logout' : 'Login'}
