@@ -49,8 +49,8 @@ report("/admin/analytics/bookings-by-city", bookings, salesBy("$eventCity", "cit
 report("/admin/analytics/top-events", bookings, (req) => [
   CONFIRMED,
   { $group: { _id: "$eventId", title: { $last: "$eventTitle" }, ...SALES } },
-  { $sort: { revenue: -1, _id: 1 } },
-  { $limit: readLimit(req) },
+  { $sort: { ticketsSold: -1, revenue: -1, _id: 1 } },
+  { $limit: readLimit(req, 5) }, // top 5 unless ?limit= says otherwise
   { $project: { _id: 0, eventId: "$_id", title: 1, bookings: 1, ticketsSold: 1, revenue: 1 } },
 ]);
 
@@ -102,21 +102,26 @@ report("/admin/analytics/top-spenders", bookings, (req) => [
 // ---- materialized view ----
 // One document per event: all events, plus the totals of their confirmed bookings.
 // $merge replaces the document with the same _id, so refreshing twice never doubles a number.
+// the live calculation; refresh saves its result, the speed comparison only runs it
+export const salesPipeline = (refreshedAt) => [
+  { $project: { title: 1, category: 1, city: 1, status: 1, capacity: 1, isEvent: { $literal: true } } },
+  { $unionWith: { coll: "bookings", pipeline: [CONFIRMED, { $group: { _id: "$eventId", ...SALES } }] } },
+  { $group: {
+    _id: "$_id",
+    isEvent: { $max: "$isEvent" },
+    title: { $max: "$title" }, category: { $max: "$category" }, city: { $max: "$city" },
+    status: { $max: "$status" }, capacity: { $max: "$capacity" },
+    bookings: { $sum: "$bookings" }, ticketsSold: { $sum: "$ticketsSold" }, revenue: { $sum: "$revenue" },
+  } },
+  { $match: { isEvent: true } }, // drop bookings whose event no longer exists
+  { $set: { occupancyPercent: percent("$ticketsSold", "$capacity"), refreshedAt } },
+  { $unset: "isEvent" },
+];
+
 export async function refreshSummary() {
   const refreshedAt = new Date();
   await events.aggregate([
-    { $project: { title: 1, category: 1, city: 1, status: 1, capacity: 1, isEvent: { $literal: true } } },
-    { $unionWith: { coll: "bookings", pipeline: [CONFIRMED, { $group: { _id: "$eventId", ...SALES } }] } },
-    { $group: {
-      _id: "$_id",
-      isEvent: { $max: "$isEvent" },
-      title: { $max: "$title" }, category: { $max: "$category" }, city: { $max: "$city" },
-      status: { $max: "$status" }, capacity: { $max: "$capacity" },
-      bookings: { $sum: "$bookings" }, ticketsSold: { $sum: "$ticketsSold" }, revenue: { $sum: "$revenue" },
-    } },
-    { $match: { isEvent: true } }, // drop bookings whose event no longer exists
-    { $set: { occupancyPercent: percent("$ticketsSold", "$capacity"), refreshedAt } },
-    { $unset: "isEvent" },
+    ...salesPipeline(refreshedAt),
     { $merge: { into: "mvEventSales", on: "_id", whenMatched: "replace", whenNotMatched: "insert" } },
   ], { allowDiskUse: true }).toArray();
   // remove rows of events that were deleted (for example after npm run seed)

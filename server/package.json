@@ -12,6 +12,7 @@
     "test:concurrency": "node scripts/test-concurrency.js",
     "test:analytics": "node --env-file=.env scripts/test-analytics.js",
     "demo:security": "node scripts/security-demo.js",
+    "demo:speed": "node --env-file=.env scripts/compare-summary.js",
     "demo:access": "node scripts/access-demo.js"
   },
   "keywords": [],

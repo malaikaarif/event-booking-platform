@@ -33,8 +33,8 @@ for (const name of ["revenue-by-category", "bookings-by-city", "peak-hours", "re
   const r = await call(`/admin/analytics/${name}`);
   check(`${name}: revenue and tickets match the bookings`, r.status === 200 && sum(r.data, "revenue") === revenue && sum(r.data, "ticketsSold") === tickets);
 }
-const top = await call("/admin/analytics/top-events?limit=5");
-check("top-events: 5 rows, highest revenue first", top.status === 200 && top.data.length === 5 && top.data.every((e, i) => i === 0 || top.data[i - 1].revenue >= e.revenue));
+const top = await call("/admin/analytics/top-events");
+check("top-events: 5 rows, most tickets sold first", top.status === 200 && top.data.length === 5 && top.data.every((e, i) => i === 0 || top.data[i - 1].ticketsSold >= e.ticketsSold));
 const occ = await call("/admin/analytics/occupancy");
 check("occupancy: percentages are correct", occ.status === 200 && occ.data.length > 0 && occ.data.every((e) => Math.abs(e.occupancyPercent - (e.ticketsSold / e.capacity) * 100) < 0.01));
 for (const name of ["peak-booking-hours", "average-ratings", "top-spenders"]) {

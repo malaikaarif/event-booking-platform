@@ -28,4 +28,6 @@ mongosh --port 27400 --file db\sharding-demo.js
 ## 7. Analytics and security (Iqra, backend must be running)
 cd server; npm run test:analytics
 npm run demo:security
+npm run demo:speed
 npm run demo:access; cd ..
+# demo:security needs DEMO_ROUTES=on in server\.env
