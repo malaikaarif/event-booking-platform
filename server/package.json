@@ -5,7 +5,11 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node --env-file=.env src/index.js"
+    "start": "node --env-file=.env src/index.js",
+    "setup": "node --env-file=.env scripts/setup.js",
+    "seed": "node --env-file=.env scripts/seed.js",
+    "check:seed": "node scripts/check-seed-data.js",
+    "test:concurrency": "node scripts/test-concurrency.js"
   },
   "keywords": [],
   "author": "",
