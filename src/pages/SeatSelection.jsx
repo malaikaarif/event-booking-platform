@@ -1,24 +1,28 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { events } from '../data/events'
+import { api } from '../api'
 
 const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 const seatsPerRow = 10
 const maxSeats = 6
 
-// Some seats are already booked (fixed pattern, so it never changes)
-const isBooked = (rowIndex, n) => (rowIndex * 7 + n * 3) % 5 === 0
-
 export default function SeatSelection() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const event = events.find((e) => e.id === Number(id))
+  const [event, setEvent] = useState(null)
+  const [taken, setTaken] = useState([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api(`/events/${id}`).then(setEvent).catch((e) => setError(e.message))
+    api(`/events/${id}/seats`).then((d) => setTaken(d.taken)).catch((e) => setError(e.message))
+  }, [id])
   const [selected, setSelected] = useState([])
 
   if (!event) {
     return (
       <div className="mt-20 text-center">
-        <h2 className="text-2xl font-bold text-gray-700">Event not found</h2>
+        <h2 className="text-2xl font-bold text-gray-700">{error || 'Loading...'}</h2>
         <Link to="/events" className="text-purple-600 hover:underline">
           ← Back to events
         </Link>
@@ -26,7 +30,7 @@ export default function SeatSelection() {
     )
   }
 
-  const vipPrice = Math.round(event.price * 1.5)
+  const vipPrice = event.vipPrice
   const priceOf = (seatId) => (['A', 'B'].includes(seatId[0]) ? vipPrice : event.price)
   const total = selected.reduce((sum, s) => sum + priceOf(s), 0)
 
@@ -40,7 +44,7 @@ export default function SeatSelection() {
 
   const handleContinue = () => {
     navigate('/checkout', {
-      state: { eventId: event.id, seats: selected, total },
+      state: { event, seats: selected, total },
     })
   }
 
@@ -70,7 +74,7 @@ export default function SeatSelection() {
                 {Array.from({ length: seatsPerRow }, (_, i) => {
                   const n = i + 1
                   const seatId = `${row}${n}`
-                  const booked = isBooked(rowIndex, n)
+                  const booked = taken.includes(seatId)
                   const isSelected = selected.includes(seatId)
                   const isVip = rowIndex < 2
 

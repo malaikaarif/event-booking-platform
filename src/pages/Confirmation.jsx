@@ -1,30 +1,8 @@
-import { useEffect } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
-import { events } from '../data/events'
 
 export default function Confirmation() {
   const { state } = useLocation()
-
-  // Save the booking so "My Bookings" can show it later
-  useEffect(() => {
-    if (!state) return
-    const saved = JSON.parse(localStorage.getItem('bookings') || '[]')
-    if (saved.some((b) => b.bookingId === state.bookingId)) return
-    localStorage.setItem(
-      'bookings',
-      JSON.stringify([
-        ...saved,
-        {
-          bookingId: state.bookingId,
-          eventId: state.eventId,
-          seats: state.seats,
-          total: state.total,
-          name: state.name,
-        },
-      ])
-    )
-  }, [state])
 
   if (!state) {
     return (
@@ -41,7 +19,7 @@ export default function Confirmation() {
     )
   }
 
-  const event = events.find((e) => e.id === state.eventId)
+  const booking = state.booking
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -52,7 +30,7 @@ export default function Confirmation() {
         </div>
         <h1 className="mt-4 text-3xl font-bold text-gray-800">Booking Confirmed!</h1>
         <p className="mt-1 text-gray-500">
-          Thank you, {state.name}. A copy was sent to {state.email}.
+          Thank you, {state.name}. Your booking is saved.
         </p>
       </div>
 
@@ -63,28 +41,28 @@ export default function Confirmation() {
           <p className="text-xs font-semibold uppercase tracking-widest text-purple-600">
             Evento · E-Ticket
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-gray-800">{event.title}</h2>
+          <h2 className="mt-2 text-2xl font-bold text-gray-800">{booking.eventTitle}</h2>
 
           <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
             <div>
               <p className="text-gray-400">Date</p>
-              <p className="font-semibold text-gray-800">{event.date}</p>
+              <p className="font-semibold text-gray-800">{booking.date}</p>
             </div>
             <div>
               <p className="text-gray-400">Time</p>
-              <p className="font-semibold text-gray-800">{event.time}</p>
+              <p className="font-semibold text-gray-800">{booking.time}</p>
             </div>
             <div className="col-span-2">
               <p className="text-gray-400">Venue</p>
-              <p className="font-semibold text-gray-800">{event.venue}</p>
+              <p className="font-semibold text-gray-800">{booking.venue}</p>
             </div>
             <div>
               <p className="text-gray-400">Seats</p>
-              <p className="font-semibold text-gray-800">{state.seats.join(', ')}</p>
+              <p className="font-semibold text-gray-800">{booking.seats.join(', ')}</p>
             </div>
             <div>
               <p className="text-gray-400">Total Paid</p>
-              <p className="font-semibold text-purple-600">Rs. {state.total}</p>
+              <p className="font-semibold text-purple-600">Rs. {booking.total}</p>
             </div>
           </div>
         </div>
@@ -94,9 +72,9 @@ export default function Confirmation() {
 
         {/* Right part: QR */}
         <div className="flex flex-col items-center justify-center bg-purple-50 p-6">
-          <QRCodeSVG value={state.bookingId} size={120} />
+          <QRCodeSVG value={booking.bookingId} size={120} />
           <p className="mt-3 text-xs text-gray-400">Booking ID</p>
-          <p className="font-bold tracking-wider text-gray-800">{state.bookingId}</p>
+          <p className="font-bold tracking-wider text-gray-800">{booking.bookingId}</p>
         </div>
       </div>
 

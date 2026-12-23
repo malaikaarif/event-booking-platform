@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
-import { events } from '../data/events'
+import { api } from '../api'
 
 export default function Checkout() {
   const { state } = useLocation()
@@ -16,6 +16,8 @@ export default function Checkout() {
     cvv: '',
   })
   const [errors, setErrors] = useState({})
+  const [failure, setFailure] = useState('')
+  const [busy, setBusy] = useState(false)
 
   // If someone opens /checkout directly, there is no booking data
   if (!state) {
@@ -34,7 +36,7 @@ export default function Checkout() {
     )
   }
 
-  const event = events.find((e) => e.id === state.eventId)
+  const event = state.event
   const fee = state.seats.length * 50
   const grandTotal = state.total + fee
 
@@ -58,22 +60,24 @@ export default function Checkout() {
     return err
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const err = validate()
     setErrors(err)
-    if (Object.keys(err).length === 0) {
-      const bookingId = 'EVT' + Math.floor(100000 + Math.random() * 900000)
-      navigate('/confirmation', {
-        state: {
-          bookingId,
-          eventId: event.id,
-          seats: state.seats,
-          total: grandTotal,
-          name: form.name,
-          email: form.email,
-        },
+    if (Object.keys(err).length > 0) return
+    if (!localStorage.getItem('token')) return setFailure('Please log in first, then pick your seats again.')
+    setBusy(true)
+    setFailure('')
+    try {
+      // card details are never sent: only the chosen method
+      const booking = await api('/bookings', {
+        method: 'POST',
+        body: { eventId: event.id, seats: state.seats, payment: { method: form.method } },
       })
+      navigate('/confirmation', { state: { booking, name: form.name } })
+    } catch (ex) {
+      setFailure(ex.message) // e.g. the seat was just taken
+      setBusy(false)
     }
   }
 
@@ -251,10 +255,12 @@ export default function Checkout() {
 
           <button
             type="submit"
+            disabled={busy}
             className="mt-5 w-full rounded-lg bg-purple-600 py-3 font-semibold text-white hover:bg-purple-700"
           >
-            Pay Rs. {grandTotal}
+            {busy ? 'Booking...' : `Pay Rs. ${grandTotal}`}
           </button>
+          {failure && <p className="mt-3 text-center text-sm text-red-500">{failure}</p>}
           <p className="mt-3 text-center text-xs text-gray-400">🔒 Secure checkout (demo only)</p>
         </div>
       </form>

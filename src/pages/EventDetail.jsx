@@ -1,15 +1,29 @@
 import { useParams, Link } from 'react-router-dom'
-import { events } from '../data/events'
+import { useEffect, useState } from 'react'
+import { api } from '../api'
 
 export default function EventDetail() {
   const { id } = useParams()
-  const event = events.find((e) => e.id === Number(id))
+  const [event, setEvent] = useState(null)
+  const [related, setRelated] = useState([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    setEvent(null)
+    setError('')
+    api(`/events/${id}`)
+      .then((e) => {
+        setEvent(e)
+        return api(`/events?category=${e.category}&limit=3`)
+      })
+      .then((d) => setRelated(d.items.filter((e) => e.id !== id).slice(0, 2)))
+      .catch((e) => setError(e.message))
+  }, [id])
 
   if (!event) {
     return (
       <div className="mt-20 text-center">
-        <div className="text-6xl">😕</div>
-        <h2 className="mt-3 text-2xl font-bold text-gray-700">Event not found</h2>
+                <h2 className="mt-3 text-2xl font-bold text-gray-700">{error || 'Loading...'}</h2>
         <Link to="/events" className="mt-4 inline-block text-purple-600 hover:underline">
           ← Back to events
         </Link>
@@ -17,21 +31,11 @@ export default function EventDetail() {
     )
   }
 
-  const related = events
-    .filter((e) => e.category === event.category && e.id !== event.id)
-    .slice(0, 2)
-
   const info = [
     { icon: '📅', label: 'Date', value: event.date },
     { icon: '⏰', label: 'Time', value: event.time },
     { icon: '📍', label: 'Venue', value: event.venue },
     { icon: '🏷️', label: 'Category', value: event.category },
-  ]
-
-  const reviews = [
-    { name: 'Ayesha', rating: 5, text: 'Amazing experience. Well organized!' },
-    { name: 'Ali', rating: 4, text: 'Great event. Seats were comfortable.' },
-    { name: 'Sara', rating: 5, text: 'Loved every moment. Will book again.' },
   ]
 
   return (
@@ -63,19 +67,9 @@ export default function EventDetail() {
 
           {/* Reviews */}
           <h2 className="mt-8 text-xl font-bold text-gray-800">Reviews</h2>
-          <div className="mt-3 space-y-4">
-            {reviews.map((r) => (
-              <div key={r.name} className="rounded-lg bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-gray-800">{r.name}</span>
-                  <span className="text-yellow-500">
-                    {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}
-                  </span>
-                </div>
-                <p className="mt-1 text-gray-600">{r.text}</p>
-              </div>
-            ))}
-          </div>
+          <p className="mt-2 text-gray-600">
+            {event.ratingCount ? `★ ${event.ratingAvg} from ${event.ratingCount} reviews` : 'No reviews yet'}
+          </p>
         </div>
 
         {/* Right side: booking card */}

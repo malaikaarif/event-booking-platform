@@ -1,9 +1,14 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { events, categories } from '../data/events'
+import { api } from '../api'
+import { categories } from '../data/events'
 import EventCard from '../components/EventCard'
 
 export default function Home() {
-  const featured = events.slice(0, 4)
+  const [featured, setFeatured] = useState([])
+  useEffect(() => {
+    api('/events?limit=4').then((d) => setFeatured(d.items)).catch(() => {})
+  }, [])
 
   const steps = [
     { icon: '🔍', title: 'Find an Event', text: 'Browse music, tech, comedy, sports, and more.' },

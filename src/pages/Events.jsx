@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { events, categories } from '../data/events'
+import { useEffect, useState } from 'react'
+import { api } from '../api'
+import { categories } from '../data/events'
 import EventCard from '../components/EventCard'
 
 export default function Events() {
@@ -7,15 +8,22 @@ export default function Events() {
   const [category, setCategory] = useState('All')
   const [sort, setSort] = useState('date')
 
-  let filtered = events.filter((e) => {
-    const matchSearch = e.title.toLowerCase().includes(search.toLowerCase())
-    const matchCategory = category === 'All' || e.category === category
-    return matchSearch && matchCategory
-  })
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState({ items: [], total: 0 })
+  const [error, setError] = useState('')
 
-  if (sort === 'low') filtered = [...filtered].sort((a, b) => a.price - b.price)
-  if (sort === 'high') filtered = [...filtered].sort((a, b) => b.price - a.price)
-  if (sort === 'date') filtered = [...filtered].sort((a, b) => a.date.localeCompare(b.date))
+  useEffect(() => {
+    let old = false // ignore a slow answer to an earlier search
+    const query = new URLSearchParams({ sort, category, page, limit: 24 })
+    if (search.trim()) query.set('q', search.trim())
+    api(`/events?${query}`)
+      .then((d) => { if (!old) { setData(d); setError('') } })
+      .catch((e) => !old && setError(e.message))
+    return () => { old = true }
+  }, [search, category, sort, page])
+
+  const filtered = data.items
+  const pages = Math.max(1, Math.ceil(data.total / 24))
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -28,12 +36,12 @@ export default function Events() {
           type="text"
           placeholder="Search events..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
           className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-purple-500"
         />
         <select
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
+          onChange={(e) => { setSort(e.target.value); setPage(1) }}
           className="rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-purple-500"
         >
           <option value="date">Sort: Soonest</option>
@@ -47,7 +55,7 @@ export default function Events() {
         {categories.map((cat) => (
           <button
             key={cat}
-            onClick={() => setCategory(cat)}
+            onClick={() => { setCategory(cat); setPage(1) }}
             className={
               category === cat
                 ? 'rounded-full bg-purple-600 px-5 py-2 text-white'
@@ -61,7 +69,7 @@ export default function Events() {
 
       {/* Results */}
       <p className="mt-6 text-sm text-gray-500">
-        Showing {filtered.length} event{filtered.length !== 1 && 's'}
+        {error || `Showing ${filtered.length} of ${data.total} events`}
       </p>
 
       {filtered.length > 0 ? (
@@ -77,6 +85,12 @@ export default function Events() {
           <p className="text-gray-500">Try a different search or category.</p>
         </div>
       )}
+
+      <div className="mt-8 flex items-center justify-center gap-4">
+        <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-purple-300 px-4 py-2 text-purple-700 disabled:opacity-40">Previous</button>
+        <span className="text-sm text-gray-500">Page {page} of {pages}</span>
+        <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="rounded-lg border border-purple-300 px-4 py-2 text-purple-700 disabled:opacity-40">Next</button>
+      </div>
     </div>
   )
 }

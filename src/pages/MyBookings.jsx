@@ -1,17 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { events } from '../data/events'
+import { api } from '../api'
 
 export default function MyBookings() {
-  const [bookings, setBookings] = useState(
-    JSON.parse(localStorage.getItem('bookings') || '[]')
-  )
+  const [all, setAll] = useState([])
+  const [error, setError] = useState('')
+  const bookings = all.filter((b) => b.status === 'confirmed')
 
-  const cancelBooking = (bookingId) => {
+  const load = () => api('/bookings/mine').then(setAll).catch((e) => setError(e.message))
+  useEffect(() => { load() }, [])
+
+  const cancelBooking = async (bookingId) => {
     if (!window.confirm('Cancel this booking?')) return
-    const updated = bookings.filter((b) => b.bookingId !== bookingId)
-    setBookings(updated)
-    localStorage.setItem('bookings', JSON.stringify(updated))
+    try {
+      await api(`/bookings/${bookingId}/cancel`, { method: 'POST' })
+      await load()
+    } catch (e) {
+      setError(e.message)
+    }
   }
 
   const totalSpent = bookings.reduce((sum, b) => sum + b.total, 0)
@@ -27,6 +33,7 @@ export default function MyBookings() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-bold text-gray-800">My Bookings</h1>
       <p className="text-gray-500">All your tickets in one place.</p>
+      {error && <p className="mt-3 text-red-500">{error}</p>}
 
       {bookings.length > 0 ? (
         <>
@@ -49,15 +56,14 @@ export default function MyBookings() {
           {/* Booking list */}
           <div className="mt-8 space-y-4">
             {bookings.map((b) => {
-              const event = events.find((e) => e.id === b.eventId)
               return (
                 <div
                   key={b.bookingId}
                   className="overflow-hidden rounded-xl bg-white shadow-md md:flex"
                 >
                   <img
-                    src={event.image}
-                    alt={event.title}
+                    src={b.image}
+                    alt={b.eventTitle}
                     className="h-40 w-full object-cover md:h-auto md:w-56"
                   />
 
@@ -65,10 +71,10 @@ export default function MyBookings() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-700">
-                          {event.category}
+                          Ticket
                         </span>
                         <h2 className="mt-2 text-xl font-bold text-gray-800">
-                          {event.title}
+                          {b.eventTitle}
                         </h2>
                       </div>
                       <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">
@@ -79,11 +85,11 @@ export default function MyBookings() {
                     <div className="mt-4 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
                       <div>
                         <p className="text-gray-400">Date</p>
-                        <p className="font-semibold text-gray-800">{event.date}</p>
+                        <p className="font-semibold text-gray-800">{b.date}</p>
                       </div>
                       <div>
                         <p className="text-gray-400">Venue</p>
-                        <p className="font-semibold text-gray-800">{event.venue}</p>
+                        <p className="font-semibold text-gray-800">{b.venue}</p>
                       </div>
                       <div>
                         <p className="text-gray-400">Seats</p>
@@ -104,7 +110,7 @@ export default function MyBookings() {
                       </p>
                       <div className="flex gap-3">
                         <Link
-                          to={`/events/${event.id}`}
+                          to={`/events/${b.eventId}`}
                           className="rounded-lg border border-purple-600 px-4 py-2 text-sm font-semibold text-purple-600 hover:bg-purple-50"
                         >
                           View Event
